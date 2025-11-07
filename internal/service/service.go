@@ -38,66 +38,71 @@ func isMorseCode(input string) bool {
 		return false
 	}
 
-	// СЧИТАЕМ статистику символов
-	totalChars := 0
-	morseChars := 0 // . и -
-	spaceChars := 0 // пробелы
-	otherChars := 0 // все остальное
-
+	// 1) если есть любые буквы или цифры - это текст
 	for _, char := range input {
-		totalChars++
-		switch {
-		case char == '.' || char == '-':
-			morseChars++
-		case char == ' ' || char == '\n' || char == '\t' || char == '\r':
-			spaceChars++
-		case unicode.IsLetter(char) || unicode.IsDigit(char) || unicode.IsPunct(char):
-			// Если есть буквы, цифры или знаки пунктуации - это точно не Морзе
+		if unicode.IsLetter(char) || unicode.IsDigit(char) {
 			return false
-		default:
-			otherChars++
 		}
 	}
 
-	// Если нет символов Морзе - это не Морзе
-	if morseChars == 0 {
+	// 2) строка должна состоять ТОЛЬКО из допустимых символов Морзе
+	for _, char := range input {
+		// Разрешенные символы: точка, тире, пробел, перенос строки, табуляция, косая черта
+		if char != '.' && char != '-' && char != ' ' &&
+			char != '\n' && char != '\t' && char != '\r' && char != '/' {
+			return false
+		}
+	}
+
+	// 3) должны быть точки ИЛИ тире
+	hasDots := false
+	hasDashes := false
+	for _, char := range input {
+		if char == '.' {
+			hasDots = true
+		}
+		if char == '-' {
+			hasDashes = true
+		}
+		if hasDots || hasDashes {
+			break
+		}
+	}
+
+	if !hasDots && !hasDashes {
 		return false
 	}
 
-	// Если слишком много "других" символов - это не Морзе
-	if float64(otherChars)/float64(totalChars) > 0.1 {
-		return false
-	}
-
-	// Дополнительная проверка: структура Морзе кода
-	// В Морзе символы разделяются пробелами, слова - тремя пробелами
+	// 4) проверяем структуру Морзе кода
+	// Разбиваем на слова (разделитель - три пробела)
 	words := strings.Split(input, "   ")
-	validGroups := 0
-	totalGroups := 0
+	validSymbolCount := 0
+	totalSymbolCount := 0
 
 	for _, word := range words {
+		// Разбиваем на символы (разделитель - один пробел)
 		symbols := strings.Split(strings.TrimSpace(word), " ")
 		for _, symbol := range symbols {
 			symbol = strings.TrimSpace(symbol)
 			if symbol == "" {
 				continue
 			}
-			totalGroups++
+			totalSymbolCount++
 
-			// Проверяем что символ состоит только из . и -
-			valid := true
+			// Каждый символ должен состоять ТОЛЬКО из точек и тире
+			isValid := true
 			for _, r := range symbol {
 				if r != '.' && r != '-' {
-					valid = false
+					isValid = false
 					break
 				}
 			}
-			if valid {
-				validGroups++
+			if isValid {
+				validSymbolCount++
 			}
 		}
 	}
 
-	// Для Морзе кода должно быть много валидных групп
-	return totalGroups > 0 && float64(validGroups)/float64(totalGroups) >= 0.8
+	// Если нет символов или менее 90% валидны - это не Морзе
+	return totalSymbolCount > 0 && float64(validSymbolCount)/float64(totalSymbolCount) >= 0.9
 }
