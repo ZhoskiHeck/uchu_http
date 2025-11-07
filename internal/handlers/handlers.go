@@ -87,6 +87,9 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 
 	input := string(fileBytes)
 
+	// Сохраняем исходный текст для ответа
+	originalText := input
+
 	// Конвертируем данные
 	result, err := service.AutoConvert(input)
 	if err != nil {
@@ -127,6 +130,7 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
 
-	response := "Conversion result:\n\n" + result + "\n\nFile saved as: " + filename
+	// Добавляем исходный текст
+	response := "Conversion result:\n\n" + result + "\n\n" + originalText + "\n\nFile saved as: " + filename
 	w.Write([]byte(response))
 }

@@ -38,7 +38,7 @@ func isMorseCode(input string) bool {
 		return false
 	}
 
-	// 1) если есть любые буквы или цифры - это текст
+	// 1) правило: если есть ЛЮБЫЕ буквы или цифры - это ТЕКСТ
 	for _, char := range input {
 		if unicode.IsLetter(char) || unicode.IsDigit(char) {
 			return false
